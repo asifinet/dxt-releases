@@ -13,13 +13,6 @@ Command-line interface for DXT AI services.
 
 **Download:** [Releases](https://github.com/asifinet/dxt-releases/releases)
 
-### dxt3-vscode
-Visual Studio Code extension for DXT AI integration.
-
-- `extension.js` - VS Code extension bundle (5 MB)
-
-**Install:** Via VS Code Extension Marketplace or manual installation
-
 ### dxt-android
 Android application for DXT AI services.
 
@@ -73,8 +66,7 @@ The CI/CD pipeline automatically:
 
 ```
 dxt-releases/
-├── dxtcli/           # CLI binaries
-├── dxt3-vscode/      # VS Code extension
+├── release/          # Platform binaries (windows/linux/macos)
 ├── dxt-android/      # Android APK
 ├── flydive/          # FlyDive app
 ├── dxtai-webapp/     # Web app builds

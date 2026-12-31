@@ -49,7 +49,6 @@ $filesToUpload = @(
     @{ Path = "dxtcli\dxt-windows-x64.exe"; Name = "dxt-windows-x64.exe"; Type = "application/octet-stream" },
     @{ Path = "dxtcli\dxt-darwin-x64.exe"; Name = "dxt-darwin-x64.exe"; Type = "application/octet-stream" },
     @{ Path = "dxtcli\yt-dlp.exe"; Name = "yt-dlp.exe"; Type = "application/octet-stream" },
-    @{ Path = "dxt3-vscode\extension.js"; Name = "dxt3-vscode-extension.js"; Type = "application/javascript" },
     @{ Path = "dxtai-webapp\dxt-ai-chat-2.1.1.vsix"; Name = "dxt-ai-chat-2.1.1.vsix"; Type = "application/octet-stream" }
 )
 
