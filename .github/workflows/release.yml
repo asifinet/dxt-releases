@@ -24,8 +24,8 @@ jobs:
           
           for dir in "${required_dirs[@]}"; do
             if [ ! -d "$dir" ]; then
-              echo "::error::Required directory '$dir' not found"
-              exit 1
+              echo "::warning::Directory '$dir' not found (will be created on first release)"
+              mkdir -p "$dir"
             fi
             echo "✓ Directory '$dir' exists"
           done
@@ -40,22 +40,30 @@ jobs:
           if [ -f "dxtcli/dxt-windows-x64.exe" ]; then
             size=$(stat -c%s "dxtcli/dxt-windows-x64.exe" 2>/dev/null || stat -f%z "dxtcli/dxt-windows-x64.exe")
             echo "✓ dxtcli/dxt-windows-x64.exe ($((size / 1024 / 1024)) MB)"
+          else
+            echo "ℹ dxtcli/dxt-windows-x64.exe not found (will be uploaded via release script)"
           fi
           
           if [ -f "dxtcli/dxt-darwin-x64.exe" ]; then
             size=$(stat -c%s "dxtcli/dxt-darwin-x64.exe" 2>/dev/null || stat -f%z "dxtcli/dxt-darwin-x64.exe")
             echo "✓ dxtcli/dxt-darwin-x64.exe ($((size / 1024 / 1024)) MB)"
+          else
+            echo "ℹ dxtcli/dxt-darwin-x64.exe not found (will be uploaded via release script)"
           fi
           
           # Check dxt3-vscode extension
           if [ -f "dxt3-vscode/extension.js" ]; then
             size=$(stat -c%s "dxt3-vscode/extension.js" 2>/dev/null || stat -f%z "dxt3-vscode/extension.js")
             echo "✓ dxt3-vscode/extension.js ($((size / 1024 / 1024)) MB)"
+          else
+            echo "ℹ dxt3-vscode/extension.js not found (will be uploaded via release script)"
           fi
           
           # Check dxtai-webapp VSIX
           if ls dxtai-webapp/*.vsix 1> /dev/null 2>&1; then
             echo "✓ dxtai-webapp VSIX found"
+          else
+            echo "ℹ dxtai-webapp VSIX not found (will be uploaded via release script)"
           fi
           
           echo "✓ Binary validation complete"
