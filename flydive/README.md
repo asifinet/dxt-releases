@@ -1,28 +1,43 @@
 # FlyDive Application
 
-This directory will contain the FlyDive application build.
+This directory contains the FlyDive application builds for all supported platforms.
+
+## Directory Structure
+
+```
+flydive/
+├── windows/     # Windows builds (exe, msi)
+├── linux/       # Linux builds (executable, AppImage, deb)
+├── macos/       # macOS builds (darwin-x64, darwin-arm64, dmg)
+├── android/     # Android builds (apk, aab)
+└── README.md    # This file
+```
 
 ## Current Status
 
-**Build Pending** - The FlyDive application build has not been located yet.
+**Build Pending** - The FlyDive application builds have not been located yet for any platform.
+
+## Platform-Specific Directories
+
+Each platform directory contains:
+- Platform-specific README with build instructions
+- Expected file formats and naming conventions
+- Checksum generation commands
 
 ## Future Releases
 
-Once the FlyDive build is available, the APK file will be placed in this directory and automatically uploaded to GitHub Releases via the CI/CD pipeline.
-
-## Expected Files
-
-- `flydive.apk` - FlyDive Android application package
-- `flydive.aab` - FlyDive Android App Bundle (if applicable)
+Once the FlyDive builds are available, they will be placed in their respective platform directories and automatically uploaded to GitHub Releases via the CI/CD pipeline.
 
 ## Build Instructions
 
-To build the FlyDive application:
+To build the FlyDive application for a specific platform:
 
-1. Locate the FlyDive project source code
-2. Build the application using the appropriate build system
-3. Copy the generated APK/AAB to this directory
-4. Commit and push to trigger the CI/CD pipeline
+1. Navigate to the platform directory (windows/, linux/, macos/, or android/)
+2. Read the platform-specific README for build instructions
+3. Build the application using the appropriate build system
+4. Copy the generated files to the platform directory
+5. Generate checksums as described in the platform README
+6. Commit and push to trigger the CI/CD pipeline
 
 ## Support
 
