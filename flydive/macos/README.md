@@ -10,19 +10,41 @@ This directory contains the FlyDive application build for macOS.
 - `flydive-macos.dmg` - FlyDive macOS disk image (if applicable)
 - `checksums.txt` - SHA256 checksums for verification
 
-## Build Instructions
+## Build Instructions (Tauri)
 
-To build the FlyDive application for macOS:
+FlyDive is a Tauri desktop app (React frontend + Rust backend).
 
-1. Locate the FlyDive project source code
-2. Build the application using the appropriate build system (e.g., Electron, Tauri, Xcode)
-3. Copy the generated executable/package to this directory
-4. Generate checksums: `shasum -a 256 flydive-darwin-x64 > checksums.txt`
-5. Commit and push to trigger the CI/CD pipeline
+Source: `D:\DXT-Projects\dxtcli\plugins\flyDive\apps\tauri-widget`
+Version: 0.1.1 | Product: flyDive | Identifier: com.flydive.widget
+
+### Prerequisites (on a macOS build host)
+1. Rust toolchain: `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`
+2. Node.js 18+ and npm
+3. Tauri CLI: `npm install -g @tauri-apps/cli`
+4. Xcode Command Line Tools: `xcode-select --install`
+
+### Build Steps
+```bash
+cd <path-to>/flyDive/apps/tauri-widget
+npm install
+npm run build          # builds frontend (tsc && vite build)
+npx tauri build        # produces .app bundle + .dmg
+```
+
+Output: `src-tauri/target/release/bundle/macos/` and `.../dmg/`
+
+### Publish Steps
+1. Copy the .dmg to this directory as `flydive-macos.dmg`
+2. For universal binary: `npx tauri build --target universal-apple-darwin`
+3. Generate checksums: `shasum -a 256 flydive-macos.dmg > checksums.txt`
+4. Commit and push to trigger the CI/CD pipeline
 
 ## Current Status
 
-**Build Pending** - The FlyDive macOS build has not been located yet.
+**Build Pending** - No macOS build host available (development is on Windows).
+The Windows build also failed (Rust toolchain issue), so the macOS build should be
+attempted after the toolchain is repaired. Use a macOS GitHub Actions runner
+(`macos-latest`) via the CI/CD workflow in `.github/workflows/release.yml`.
 
 ## Support
 
