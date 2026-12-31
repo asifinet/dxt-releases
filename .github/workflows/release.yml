@@ -119,6 +119,7 @@ jobs:
             dxt3-vscode/extension.js
             dxtai-webapp/*.vsix
             checksums.txt
+        continue-on-error: true
 
       - name: Release Summary
         run: |
