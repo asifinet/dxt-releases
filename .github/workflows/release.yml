@@ -103,7 +103,8 @@ jobs:
           name: Release ${{ steps.version.outputs.version }}
           draft: false
           prerelease: false
-          files: |            release/platforms/windows/dxt-windows-x64.exe
+          files: |
+            release/platforms/windows/dxt-windows-x64.exe
             release/platforms/macos/dxt-darwin-x64.exe
             dxtai-webapp/*.vsix
             checksums.txt
@@ -116,7 +117,8 @@ jobs:
           echo "**Version:** ${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
           echo "**Release URL:** https://github.com/${{ github.repository }}/releases/tag/${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Uploaded Assets:" >> $GITHUB_STEP_SUMMARY          echo "- dxt-windows-x64.exe" >> $GITHUB_STEP_SUMMARY
+          echo "### Uploaded Assets:" >> $GITHUB_STEP_SUMMARY
+          echo "- dxt-windows-x64.exe" >> $GITHUB_STEP_SUMMARY
           echo "- dxt-darwin-x64.exe" >> $GITHUB_STEP_SUMMARY
           echo "- dxt-ai-chat-2.1.1.vsix" >> $GITHUB_STEP_SUMMARY
           echo "- checksums.txt" >> $GITHUB_STEP_SUMMARY
