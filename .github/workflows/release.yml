@@ -104,73 +104,28 @@ jobs:
           echo "version=$version" >> $GITHUB_OUTPUT
           echo "Release version: $version"
 
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
+      - name: Create or Update Release
+        uses: softprops/action-gh-release@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ steps.version.outputs.version }}
-          release_name: Release ${{ steps.version.outputs.version }}
+          name: Release ${{ steps.version.outputs.version }}
           draft: false
           prerelease: false
-
-      - name: Upload dxtcli Windows binary
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./dxtcli/dxt-windows-x64.exe
-          asset_name: dxt-windows-x64.exe
-          asset_content_type: application/octet-stream
-
-      - name: Upload dxtcli macOS binary
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./dxtcli/dxt-darwin-x64.exe
-          asset_name: dxt-darwin-x64.exe
-          asset_content_type: application/octet-stream
-
-      - name: Upload dxt3-vscode extension
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./dxt3-vscode/extension.js
-          asset_name: dxt3-vscode-extension.js
-          asset_content_type: application/javascript
-
-      - name: Upload dxtai-webapp VSIX
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./dxtai-webapp/dxt-ai-chat-2.1.1.vsix
-          asset_name: dxt-ai-chat-2.1.1.vsix
-          asset_content_type: application/octet-stream
-
-      - name: Upload checksums
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./checksums.txt
-          asset_name: checksums.txt
-          asset_content_type: text/plain
+          files: |
+            dxtcli/dxt-windows-x64.exe
+            dxtcli/dxt-darwin-x64.exe
+            dxt3-vscode/extension.js
+            dxtai-webapp/*.vsix
+            checksums.txt
 
       - name: Release Summary
         run: |
-          echo "## Release Created Successfully" >> $GITHUB_STEP_SUMMARY
+          echo "## Release Created/Updated Successfully" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Version:** ${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
-          echo "**Release URL:** ${{ steps.create_release.outputs.html_url }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Release URL:** https://github.com/${{ github.repository }}/releases/tag/${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "### Uploaded Assets:" >> $GITHUB_STEP_SUMMARY
           echo "- dxt-windows-x64.exe" >> $GITHUB_STEP_SUMMARY
