@@ -1,0 +1,29 @@
+# Ignore temporary files
+*.tmp
+*.temp
+*.bak
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Ignore editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Ignore logs
+*.log
+logs/
+
+# Ignore large binaries (uploaded via GitHub Releases instead)
+*.exe
+*.apk
+*.aab
+*.vsix
+
+# Keep small JS files for extensions
+!dxt3-vscode/*.js
