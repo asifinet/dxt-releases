@@ -19,11 +19,11 @@ desktop.ini
 *.log
 logs/
 
-# Ignore large binaries (uploaded via GitHub Releases instead)
-*.exe
-*.apk
-*.aab
-*.vsix
+# Large binaries tracked in repository
+# *.exe
+# *.apk
+# *.aab
+# *.vsix
 
 # Keep small JS files for extensions
 !dxt3-vscode/*.js
