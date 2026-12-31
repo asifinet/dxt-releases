@@ -1,0 +1,172 @@
+name: Release Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validate Release Structure
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate directory structure
+        run: |
+          echo "Validating release directory structure..."
+          
+          # Check required directories exist
+          required_dirs=("dxtcli" "dxt3-vscode" "dxt-android" "flydive" "dxtai-webapp")
+          
+          for dir in "${required_dirs[@]}"; do
+            if [ ! -d "$dir" ]; then
+              echo "::error::Required directory '$dir' not found"
+              exit 1
+            fi
+            echo "✓ Directory '$dir' exists"
+          done
+          
+          echo "✓ All required directories present"
+
+      - name: Check for binary files
+        run: |
+          echo "Checking for binary files..."
+          
+          # Check dxtcli binaries
+          if [ -f "dxtcli/dxt-windows-x64.exe" ]; then
+            size=$(stat -c%s "dxtcli/dxt-windows-x64.exe" 2>/dev/null || stat -f%z "dxtcli/dxt-windows-x64.exe")
+            echo "✓ dxtcli/dxt-windows-x64.exe ($((size / 1024 / 1024)) MB)"
+          fi
+          
+          if [ -f "dxtcli/dxt-darwin-x64.exe" ]; then
+            size=$(stat -c%s "dxtcli/dxt-darwin-x64.exe" 2>/dev/null || stat -f%z "dxtcli/dxt-darwin-x64.exe")
+            echo "✓ dxtcli/dxt-darwin-x64.exe ($((size / 1024 / 1024)) MB)"
+          fi
+          
+          # Check dxt3-vscode extension
+          if [ -f "dxt3-vscode/extension.js" ]; then
+            size=$(stat -c%s "dxt3-vscode/extension.js" 2>/dev/null || stat -f%z "dxt3-vscode/extension.js")
+            echo "✓ dxt3-vscode/extension.js ($((size / 1024 / 1024)) MB)"
+          fi
+          
+          # Check dxtai-webapp VSIX
+          if ls dxtai-webapp/*.vsix 1> /dev/null 2>&1; then
+            echo "✓ dxtai-webapp VSIX found"
+          fi
+          
+          echo "✓ Binary validation complete"
+
+      - name: Generate checksums
+        run: |
+          echo "Generating checksums for release files..."
+          
+          find . -type f \( -name "*.exe" -o -name "*.js" -o -name "*.vsix" -o -name "*.apk" \) -exec sha256sum {} \; > checksums.txt
+          
+          echo "✓ Checksums generated:"
+          cat checksums.txt
+
+      - name: Upload checksums artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: checksums
+          path: checksums.txt
+
+  release:
+    name: Create Release
+    needs: validate
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Get version
+        id: version
+        run: |
+          # Use existing tag or generate new one
+          if git describe --tags --abbrev=0 2>/dev/null; then
+            version=$(git describe --tags --abbrev=0)
+          else
+            version="v1.0.0"
+          fi
+          echo "version=$version" >> $GITHUB_OUTPUT
+          echo "Release version: $version"
+
+      - name: Create Release
+        id: create_release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.version.outputs.version }}
+          release_name: Release ${{ steps.version.outputs.version }}
+          draft: false
+          prerelease: false
+
+      - name: Upload dxtcli Windows binary
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ./dxtcli/dxt-windows-x64.exe
+          asset_name: dxt-windows-x64.exe
+          asset_content_type: application/octet-stream
+
+      - name: Upload dxtcli macOS binary
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ./dxtcli/dxt-darwin-x64.exe
+          asset_name: dxt-darwin-x64.exe
+          asset_content_type: application/octet-stream
+
+      - name: Upload dxt3-vscode extension
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ./dxt3-vscode/extension.js
+          asset_name: dxt3-vscode-extension.js
+          asset_content_type: application/javascript
+
+      - name: Upload dxtai-webapp VSIX
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ./dxtai-webapp/dxt-ai-chat-2.1.1.vsix
+          asset_name: dxt-ai-chat-2.1.1.vsix
+          asset_content_type: application/octet-stream
+
+      - name: Upload checksums
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ./checksums.txt
+          asset_name: checksums.txt
+          asset_content_type: text/plain
+
+      - name: Release Summary
+        run: |
+          echo "## Release Created Successfully" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Version:** ${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Release URL:** ${{ steps.create_release.outputs.html_url }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Uploaded Assets:" >> $GITHUB_STEP_SUMMARY
+          echo "- dxt-windows-x64.exe" >> $GITHUB_STEP_SUMMARY
+          echo "- dxt-darwin-x64.exe" >> $GITHUB_STEP_SUMMARY
+          echo "- dxt3-vscode-extension.js" >> $GITHUB_STEP_SUMMARY
+          echo "- dxt-ai-chat-2.1.1.vsix" >> $GITHUB_STEP_SUMMARY
+          echo "- checksums.txt" >> $GITHUB_STEP_SUMMARY
