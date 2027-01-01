@@ -130,6 +130,13 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Release version: $version"
 
+      - name: Stage FlyDive assets
+        run: |
+          mkdir -p dist
+          cp flydive/macos/flydive-widget dist/flydive-macos-widget
+          cp flydive/linux/flydive-widget dist/flydive-linux-widget
+          ls -la dist
+
       - name: Create or Update Release
         uses: softprops/action-gh-release@v1
         env:
@@ -149,10 +156,10 @@ jobs:
             flydive/windows/flyDive_0.1.1_x64_en-US.msi
             flydive/windows/flydive-windows-x64.exe
             flydive/macos/flyDive_0.1.1_aarch64.dmg
-            flydive/macos/flydive-widget
+            dist/flydive-macos-widget
             flydive/linux/flyDive_0.1.1_amd64.AppImage
             flydive/linux/flyDive_0.1.1_amd64.deb
-            flydive/linux/flydive-widget
+            dist/flydive-linux-widget
             checksums.txt
 
       - name: Release Summary
@@ -173,9 +180,9 @@ jobs:
             echo "- flyDive_0.1.1_x64_en-US.msi"
             echo "- flydive-windows-x64.exe"
             echo "- flyDive_0.1.1_aarch64.dmg"
-            echo "- flydive-widget (macOS)"
+            echo "- flydive-macos-widget"
             echo "- flyDive_0.1.1_amd64.AppImage"
             echo "- flyDive_0.1.1_amd64.deb"
-            echo "- flydive-widget (Linux)"
+            echo "- flydive-linux-widget"
             echo "- checksums.txt"
           } >> "$GITHUB_STEP_SUMMARY"
