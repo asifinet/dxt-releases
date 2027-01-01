@@ -1,0 +1,24 @@
+/* Base widget styles — moved out of index.html's inline <style> because
+   Vite 5.4's html-inline-proxy plugin fails on Windows when the drive
+   letter case differs (D:/ vs d:/), breaking `vite build`. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+/* Opt-in text selection: anything marked .fd-selectable (e.g. the
+   settings dialog and its error messages) can be selected & copied
+   with the mouse, even though the widget itself stays non-selectable. */
+.fd-selectable,
+.fd-selectable * {
+  user-select: text;
+  -webkit-user-select: text;
+}

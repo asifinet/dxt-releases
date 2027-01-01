@@ -27,3 +27,8 @@ logs/
 
 # Keep small JS files for extensions
 !dxt3-vscode/*.js
+
+# FlyDive app source build artifacts
+flydive/src/node_modules/
+flydive/src/dist/
+flydive/src/src-tauri/target/

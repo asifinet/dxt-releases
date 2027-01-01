@@ -16,6 +16,9 @@ on:
 permissions:
   contents: write
 
+env:
+  CI: false
+
 jobs:
   build-windows:
     name: Build FlyDive (Windows)
@@ -37,25 +40,25 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            flydive/windows/src-tauri/target
+            flydive/src/src-tauri/target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Build frontend
-        working-directory: flydive/windows
+        working-directory: flydive/src
         run: |
           npm ci
           npm run build
 
       - name: Build Tauri app
-        working-directory: flydive/windows
+        working-directory: flydive/src
         run: npx tauri build
 
       - name: Collect artifacts
         shell: bash
         run: |
           mkdir -p dist-out
-          find flydive/windows/src-tauri/target/release -maxdepth 1 -name '*.exe' -exec cp {} dist-out/ \;
-          find flydive/windows/src-tauri/target/release/bundle -type f \( -name '*.msi' -o -name '*.exe' \) -exec cp {} dist-out/ \; 2>/dev/null || true
+          find flydive/src/src-tauri/target/release -maxdepth 1 -name '*.exe' -exec cp {} dist-out/ \;
+          find flydive/src/src-tauri/target/release/bundle -type f \( -name '*.msi' -o -name '*.exe' \) -exec cp {} dist-out/ \; 2>/dev/null || true
           ls -la dist-out
 
       - name: Upload Windows artifacts
@@ -90,24 +93,24 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            flydive/linux/src-tauri/target
+            flydive/src/src-tauri/target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Build frontend
-        working-directory: flydive/linux
+        working-directory: flydive/src
         run: |
           npm ci
           npm run build
 
       - name: Build Tauri app
-        working-directory: flydive/linux
+        working-directory: flydive/src
         run: npx tauri build
 
       - name: Collect artifacts
         run: |
           mkdir -p dist-out
-          find flydive/linux/src-tauri/target/release -maxdepth 1 -type f -executable -exec cp {} dist-out/ \;
-          find flydive/linux/src-tauri/target/release/bundle -type f \( -name '*.AppImage' -o -name '*.deb' \) -exec cp {} dist-out/ \; 2>/dev/null || true
+          find flydive/src/src-tauri/target/release -maxdepth 1 -type f -executable -exec cp {} dist-out/ \;
+          find flydive/src/src-tauri/target/release/bundle -type f \( -name '*.AppImage' -o -name '*.deb' \) -exec cp {} dist-out/ \; 2>/dev/null || true
           ls -la dist-out
 
       - name: Upload Linux artifacts
@@ -136,24 +139,24 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            flydive/macos/src-tauri/target
+            flydive/src/src-tauri/target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Build frontend
-        working-directory: flydive/macos
+        working-directory: flydive/src
         run: |
           npm ci
           npm run build
 
       - name: Build Tauri app
-        working-directory: flydive/macos
+        working-directory: flydive/src
         run: npx tauri build
 
       - name: Collect artifacts
         run: |
           mkdir -p dist-out
-          find flydive/macos/src-tauri/target/release -maxdepth 1 -type f -executable -exec cp {} dist-out/ \;
-          find flydive/macos/src-tauri/target/release/bundle -type f \( -name '*.dmg' -o -name '*.app' \) -exec cp -R {} dist-out/ \; 2>/dev/null || true
+          find flydive/src/src-tauri/target/release -maxdepth 1 -type f -executable -exec cp {} dist-out/ \;
+          find flydive/src/src-tauri/target/release/bundle -type f \( -name '*.dmg' -o -name '*.app' \) -exec cp -R {} dist-out/ \; 2>/dev/null || true
           ls -la dist-out
 
       - name: Upload macOS artifacts
