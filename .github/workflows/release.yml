@@ -42,7 +42,9 @@ jobs:
             echo "✓ release/platforms/windows/dxt-windows-x64.exe ($((size / 1024 / 1024)) MB)"
           else
             echo "ℹ release/platforms/windows/dxt-windows-x64.exe not found (will be uploaded via release script)"
-          fi          if [ -f "release/platforms/macos/dxt-darwin-x64.exe" ]; then
+          fi
+
+          if [ -f "release/platforms/macos/dxt-darwin-x64.exe" ]; then
             size=$(stat -c%s "release/platforms/macos/dxt-darwin-x64.exe" 2>/dev/null || stat -f%z "release/platforms/macos/dxt-darwin-x64.exe")
             echo "✓ release/platforms/macos/dxt-darwin-x64.exe ($((size / 1024 / 1024)) MB)"
           else
