@@ -15,7 +15,7 @@ flydive/
 
 ## Current Status
 
-**Windows: BUILT** - `flydive/windows/flydive-windows-x64.exe` (11.4 MB, v0.1.1) is committed.
+**Windows: BUILT** - `flydive/release/platforms/windows/flydive-windows-x64.exe` (11.4 MB, v0.1.1) is committed.
 **Linux / macOS: PENDING** - built automatically by the `flydive-build.yml` GitHub Actions
 workflow on ubuntu-latest / macos-latest runners (see `.github/workflows/flydive-build.yml`).
 

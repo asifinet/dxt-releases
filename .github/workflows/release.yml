@@ -81,14 +81,14 @@ jobs:
             dxtcli/release/platforms/macos/dxt-darwin-x64.exe \
             dxtcli/release/platforms/linux/dxt-linux-x64 \
             dxtai-webapp/*.vsix \
-            flydive/windows/flyDive_0.1.1_x64-setup.exe \
-            flydive/windows/flyDive_0.1.1_x64_en-US.msi \
-            flydive/windows/flydive-windows-x64.exe \
-            flydive/macos/flyDive_0.1.1_aarch64.dmg \
-            flydive/macos/flydive-widget \
-            flydive/linux/flyDive_0.1.1_amd64.AppImage \
-            flydive/linux/flyDive_0.1.1_amd64.deb \
-            flydive/linux/flydive-widget; do
+            flydive/release/platforms/windows/flyDive_0.1.1_x64-setup.exe \
+            flydive/release/platforms/windows/flyDive_0.1.1_x64_en-US.msi \
+            flydive/release/platforms/windows/flydive-windows-x64.exe \
+            flydive/release/platforms/macos/flyDive_0.1.1_aarch64.dmg \
+            flydive/release/platforms/macos/flydive-widget \
+            flydive/release/platforms/linux/flyDive_0.1.1_amd64.AppImage \
+            flydive/release/platforms/linux/flyDive_0.1.1_amd64.deb \
+            flydive/release/platforms/linux/flydive-widget; do
             if [ -f "$f" ]; then
               sha256sum "$f" >> checksums.txt
             fi
@@ -133,8 +133,8 @@ jobs:
       - name: Stage FlyDive assets
         run: |
           mkdir -p dist
-          cp flydive/macos/flydive-widget dist/flydive-macos-widget
-          cp flydive/linux/flydive-widget dist/flydive-linux-widget
+          cp flydive/release/platforms/macos/flydive-widget dist/flydive-macos-widget
+          cp flydive/release/platforms/linux/flydive-widget dist/flydive-linux-widget
           ls -la dist
 
       - name: Create or Update Release
@@ -152,13 +152,13 @@ jobs:
             dxtcli/release/platforms/macos/dxt-darwin-x64.exe
             dxtcli/release/platforms/linux/dxt-linux-x64
             dxtai-webapp/*.vsix
-            flydive/windows/flyDive_0.1.1_x64-setup.exe
-            flydive/windows/flyDive_0.1.1_x64_en-US.msi
-            flydive/windows/flydive-windows-x64.exe
-            flydive/macos/flyDive_0.1.1_aarch64.dmg
+            flydive/release/platforms/windows/flyDive_0.1.1_x64-setup.exe
+            flydive/release/platforms/windows/flyDive_0.1.1_x64_en-US.msi
+            flydive/release/platforms/windows/flydive-windows-x64.exe
+            flydive/release/platforms/macos/flyDive_0.1.1_aarch64.dmg
             dist/flydive-macos-widget
-            flydive/linux/flyDive_0.1.1_amd64.AppImage
-            flydive/linux/flyDive_0.1.1_amd64.deb
+            flydive/release/platforms/linux/flyDive_0.1.1_amd64.AppImage
+            flydive/release/platforms/linux/flyDive_0.1.1_amd64.deb
             dist/flydive-linux-widget
             checksums.txt
 

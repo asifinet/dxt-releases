@@ -147,10 +147,11 @@ dxt-releases/
 ├── dxt-android/          # Android APK
 ├── flydive/
 │   └── release/
-│       ├── windows/      # FlyDive Windows installers + widget
-│       ├── macos/        # FlyDive macOS DMG + widget
-│       ├── linux/        # FlyDive AppImage/deb + widget
-│       └── android/      # Android notes
+│       └── platforms/
+│           ├── windows/      # FlyDive Windows installers + widget
+│           ├── macos/        # FlyDive macOS DMG + widget
+│           ├── linux/        # FlyDive AppImage/deb + widget
+│           └── android/      # Android notes
 ├── dxtai-webapp/         # Web app builds and VSIX
 ├── checksums.txt         # SHA-256 checksums
 ├── VERSION               # Release version source (e.g. 1.0.0)
