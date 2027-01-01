@@ -21,7 +21,12 @@ dxt-releases/
 ?           ??? linux/       # Linux binaries
 ?           ??? macos/       # macOS binaries (dxt-darwin-x64.exe)
 ??? dxt-android/         # Android app builds
-??? flydive/             # FlyDive app builds
+??? flydive/
+    ??? release/
+        ??? windows/     # FlyDive Windows installers + widget
+        ??? macos/       # FlyDive macOS DMG + widget
+        ??? linux/       # FlyDive AppImage/deb + widget
+        ??? android/     # Android notes
 ??? dxtai-webapp/        # Web app builds
 ??? .github/workflows/   # CI/CD automation
 ```
