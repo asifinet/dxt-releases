@@ -58,7 +58,11 @@ GitHub Actions workflow updated to use new paths:
 **Branch:** main  
 **Status:** Clean (no uncommitted changes)  
 **Remote:** https://github.com/asifinet/dxt-releases.git  
-**Latest Commit:** 38b7375 - Add multi-platform build structure for FlyDive
+**Latest Commit:** 2554804 - feat(ci): remove stale release assets not in the expected asset list
+
+**Release v1.0.0:** 14 assets verified (checksums.txt + 13 binaries). The pipeline now
+automatically deletes any release asset that is not in the expected asset list, so
+stale/duplicate uploads are cleaned up on every run.
 
 ---
 
