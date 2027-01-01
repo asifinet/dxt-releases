@@ -1,8 +1,8 @@
 # DXT Release Pipeline - Final Status Report
 
-**Date:** December 31, 2026  
+**Date:** January 1, 2027  
 **Repository:** https://github.com/asifinet/dxt-releases  
-**Status:** ✅ COMPLETE AND OPERATIONAL
+**Status:** COMPLETE AND OPERATIONAL
 
 ---
 
@@ -120,11 +120,11 @@ This script will:
 ## 📝 Recent Commits
 
 ```
-38b7375 Add multi-platform build structure for FlyDive (Windows, Linux, macOS, Android)
-8fe19ed Configure Git LFS tracking for Windows, macOS binaries and VS Code extension
-1b93e4a Add release binaries to repository structure - Windows, macOS, and VS Code extension
-26c8539 Add Linux binary with Git LFS tracking
-a5b8a5b fix: repair corrupted YAML in release workflow (block scalar + merged echo lines)
+bf6b42a fix(ci): stage FlyDive widget binaries with unique asset names
+7bc1d59 fix(ci): correct FlyDive Windows binary path in release asset list
+b6dfb59 feat(ci): include FlyDive assets in main release; version from VERSION file
+268813e feat(ci): deterministic version from VERSION file; fix upload script URL
+5ff998f fix(ci): LF line endings, LFS checkout, tag input, full asset list
 ```
 
 ---
