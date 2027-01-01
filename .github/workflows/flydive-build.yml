@@ -207,6 +207,8 @@ jobs:
         run: |
           if [ -n "${{ github.event.inputs.version }}" ]; then
             echo "version=${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
+          elif [ -f VERSION ]; then
+            echo "version=v$(tr -d '[:space:]' < VERSION)" >> $GITHUB_OUTPUT
           else
             echo "version=v0.1.1" >> $GITHUB_OUTPUT
           fi

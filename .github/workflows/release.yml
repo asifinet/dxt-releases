@@ -80,7 +80,15 @@ jobs:
             release/platforms/windows/yt-dlp.exe \
             release/platforms/macos/dxt-darwin-x64.exe \
             release/platforms/linux/dxt-linux-x64 \
-            dxtai-webapp/*.vsix; do
+            dxtai-webapp/*.vsix \
+            flydive/windows/flyDive_0.1.1_x64-setup.exe \
+            flydive/windows/flyDive_0.1.1_x64_en-US.msi \
+            flydive/windows/flydive-widget.exe \
+            flydive/macos/flyDive_0.1.1_aarch64.dmg \
+            flydive/macos/flydive-widget \
+            flydive/linux/flyDive_0.1.1_amd64.AppImage \
+            flydive/linux/flyDive_0.1.1_amd64.deb \
+            flydive/linux/flydive-widget; do
             if [ -f "$f" ]; then
               sha256sum "$f" >> checksums.txt
             fi
@@ -137,6 +145,14 @@ jobs:
             release/platforms/macos/dxt-darwin-x64.exe
             release/platforms/linux/dxt-linux-x64
             dxtai-webapp/*.vsix
+            flydive/windows/flyDive_0.1.1_x64-setup.exe
+            flydive/windows/flyDive_0.1.1_x64_en-US.msi
+            flydive/windows/flydive-widget.exe
+            flydive/macos/flyDive_0.1.1_aarch64.dmg
+            flydive/macos/flydive-widget
+            flydive/linux/flyDive_0.1.1_amd64.AppImage
+            flydive/linux/flyDive_0.1.1_amd64.deb
+            flydive/linux/flydive-widget
             checksums.txt
 
       - name: Release Summary
@@ -153,5 +169,13 @@ jobs:
             echo "- dxt-darwin-x64.exe"
             echo "- dxt-linux-x64"
             echo "- dxt-ai-chat-2.1.1.vsix"
+            echo "- flyDive_0.1.1_x64-setup.exe"
+            echo "- flyDive_0.1.1_x64_en-US.msi"
+            echo "- flydive-widget.exe"
+            echo "- flyDive_0.1.1_aarch64.dmg"
+            echo "- flydive-widget (macOS)"
+            echo "- flyDive_0.1.1_amd64.AppImage"
+            echo "- flyDive_0.1.1_amd64.deb"
+            echo "- flydive-widget (Linux)"
             echo "- checksums.txt"
           } >> "$GITHUB_STEP_SUMMARY"
