@@ -14,11 +14,12 @@ Successfully created a comprehensive CI/CD pipeline for automated release manage
 The repository contains organized folders for each project:
 ```
 dxt-releases/
-??? release/
-?   ??? platforms/
-?       ??? windows/     # Windows binaries (dxt-windows-x64.exe, yt-dlp.exe)
-?       ??? linux/       # Linux binaries
-?       ??? macos/       # macOS binaries (dxt-darwin-x64.exe)
+??? dxtcli/
+?   ??? release/
+?       ??? platforms/
+?           ??? windows/     # Windows binaries (dxt-windows-x64.exe, yt-dlp.exe)
+?           ??? linux/       # Linux binaries
+?           ??? macos/       # macOS binaries (dxt-darwin-x64.exe)
 ??? dxt-android/         # Android app builds
 ??? flydive/             # FlyDive app builds
 ??? dxtai-webapp/        # Web app builds

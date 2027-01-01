@@ -75,7 +75,7 @@ This repository uses GitHub Actions for automated releases.
 ### Release workflow steps
 
 1. **Checkout** - clone this repository
-2. **Validate** - verify the expected binary layout under `release/platforms/`
+2. **Validate** - verify the expected binary layout under `dxtcli/release/platforms/`
 3. **Checksums** - generate `checksums.txt` (SHA-256) for every asset
 4. **Release** - create or update the release for the tag and upload all assets
 5. **Summary** - write a job summary with the release URL and asset list
@@ -138,11 +138,12 @@ The CI/CD pipeline automatically:
 
 ```
 dxt-releases/
-├── release/
-│   └── platforms/
-│       ├── windows/      # dxt-windows-x64.exe
-│       ├── macos/        # dxt-darwin-x64.exe
-│       └── linux/        # dxt-linux-x64
+├── dxtcli/
+│   └── release/
+│       └── platforms/
+│           ├── windows/      # dxt-windows-x64.exe
+│           ├── macos/        # dxt-darwin-x64.exe
+│           └── linux/        # dxt-linux-x64
 ├── dxt-android/          # Android APK
 ├── flydive/              # FlyDive app builds
 ├── dxtai-webapp/         # Web app builds and VSIX

@@ -30,7 +30,7 @@ jobs:
         run: |
           echo "Validating release directory structure..."
 
-          required_dirs=("release" "dxt-android" "flydive" "dxtai-webapp")
+          required_dirs=("dxtcli/release" "dxt-android" "flydive" "dxtai-webapp")
 
           for dir in "${required_dirs[@]}"; do
             if [ ! -d "$dir" ]; then
@@ -57,10 +57,10 @@ jobs:
             fi
           }
 
-          check_file "release/platforms/windows/dxt-windows-x64.exe"
-          check_file "release/platforms/windows/yt-dlp.exe"
-          check_file "release/platforms/macos/dxt-darwin-x64.exe"
-          check_file "release/platforms/linux/dxt-linux-x64"
+          check_file "dxtcli/release/platforms/windows/dxt-windows-x64.exe"
+          check_file "dxtcli/release/platforms/windows/yt-dlp.exe"
+          check_file "dxtcli/release/platforms/macos/dxt-darwin-x64.exe"
+          check_file "dxtcli/release/platforms/linux/dxt-linux-x64"
 
           if ls dxtai-webapp/*.vsix 1> /dev/null 2>&1; then
             echo "OK dxtai-webapp VSIX found"
@@ -76,10 +76,10 @@ jobs:
 
           : > checksums.txt
           for f in \
-            release/platforms/windows/dxt-windows-x64.exe \
-            release/platforms/windows/yt-dlp.exe \
-            release/platforms/macos/dxt-darwin-x64.exe \
-            release/platforms/linux/dxt-linux-x64 \
+            dxtcli/release/platforms/windows/dxt-windows-x64.exe \
+            dxtcli/release/platforms/windows/yt-dlp.exe \
+            dxtcli/release/platforms/macos/dxt-darwin-x64.exe \
+            dxtcli/release/platforms/linux/dxt-linux-x64 \
             dxtai-webapp/*.vsix \
             flydive/windows/flyDive_0.1.1_x64-setup.exe \
             flydive/windows/flyDive_0.1.1_x64_en-US.msi \
@@ -147,10 +147,10 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            release/platforms/windows/dxt-windows-x64.exe
-            release/platforms/windows/yt-dlp.exe
-            release/platforms/macos/dxt-darwin-x64.exe
-            release/platforms/linux/dxt-linux-x64
+            dxtcli/release/platforms/windows/dxt-windows-x64.exe
+            dxtcli/release/platforms/windows/yt-dlp.exe
+            dxtcli/release/platforms/macos/dxt-darwin-x64.exe
+            dxtcli/release/platforms/linux/dxt-linux-x64
             dxtai-webapp/*.vsix
             flydive/windows/flyDive_0.1.1_x64-setup.exe
             flydive/windows/flyDive_0.1.1_x64_en-US.msi

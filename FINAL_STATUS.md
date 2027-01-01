@@ -13,15 +13,16 @@ The repository now follows the requested structure:
 
 ```
 dxt-releases/
-├── release/
-│   └── platforms/
-│       ├── windows/          # Windows binaries
-│       │   ├── dxt-windows-x64.exe (170 MB)
-│       │   └── yt-dlp.exe (23 MB)
-│       ├── linux/            # Linux binaries
-│       │   └── dxt-linux-x64 (211 MB)
-│       └── macos/            # macOS binaries
-│           └── dxt-darwin-x64.exe (118 MB)
+├── dxtcli/
+│   └── release/
+│       └── platforms/
+│           ├── windows/          # Windows binaries
+│           │   ├── dxt-windows-x64.exe (170 MB)
+│           │   └── yt-dlp.exe (23 MB)
+│           ├── linux/            # Linux binaries
+│           │   └── dxt-linux-x64 (211 MB)
+│           └── macos/            # macOS binaries
+│               └── dxt-darwin-x64.exe (118 MB)
 ├── dxt3-vscode/              # VS Code extension
 ├── dxt-android/              # Android app builds
 ├── flydive/                  # FlyDive app builds
@@ -33,10 +34,10 @@ dxt-releases/
 
 ### 2. Git LFS Configuration
 All large binary files are tracked with Git LFS:
-- ✅ `release/platforms/linux/dxt-linux-x64` (211 MB)
-- ✅ `release/platforms/macos/dxt-darwin-x64.exe` (118 MB)
-- ✅ `release/platforms/windows/dxt-windows-x64.exe` (170 MB)
-- ✅ `release/platforms/windows/yt-dlp.exe` (23 MB)
+- ✅ `dxtcli/release/platforms/linux/dxt-linux-x64` (211 MB)
+- ✅ `dxtcli/release/platforms/macos/dxt-darwin-x64.exe` (118 MB)
+- ✅ `dxtcli/release/platforms/windows/dxt-windows-x64.exe` (170 MB)
+- ✅ `dxtcli/release/platforms/windows/yt-dlp.exe` (23 MB)
 - ✅ `dxtai-webapp/dxt-ai-chat-2.1.1.vsix`
 
 ### 3. CI/CD Pipeline Updated
@@ -80,18 +81,18 @@ stale/duplicate uploads are cleaned up on every run.
 1. Add your binary to the appropriate platform folder:
    ```bash
    # Windows
-   cp your-binary.exe release/platforms/windows/
+   cp your-binary.exe dxtcli/release/platforms/windows/
    
    # macOS
-   cp your-binary release/platforms/macos/
+   cp your-binary dxtcli/release/platforms/macos/
    
    # Linux
-   cp your-binary release/platforms/linux/
+   cp your-binary dxtcli/release/platforms/linux/
    ```
 
 2. Commit and push:
    ```bash
-   git add release/platforms/
+   git add dxtcli/release/platforms/
    git commit -m "Add new release binaries"
    git push origin main
    ```
@@ -162,11 +163,11 @@ b6dfb59 feat(ci): include FlyDive assets in main release; version from VERSION f
 ## 🎯 Next Steps (Optional)
 
 1. **Add Android Builds**
-   - Create `release/platforms/android/` folder
+   - Create `dxtcli/release/platforms/android/` folder
    - Add APK/AAB files when available
 
 2. **Add FlyDive Builds**
-   - Create `release/platforms/flydive/` folder
+   - Create `dxtcli/release/platforms/flydive/` folder
    - Add FlyDive app builds
 
 3. **Automate Builds**

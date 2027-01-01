@@ -28,7 +28,5 @@ logs/
 # Keep small JS files for extensions
 !dxt3-vscode/*.js
 
-# FlyDive app source build artifacts
-flydive/src/node_modules/
-flydive/src/dist/
-flydive/src/src-tauri/target/
+# FlyDive app source lives in the private dxtcli repo - not tracked here
+flydive/src/
