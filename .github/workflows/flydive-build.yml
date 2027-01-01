@@ -190,10 +190,26 @@ jobs:
             echo "version=v0.1.1" >> $GITHUB_OUTPUT
           fi
 
+      - name: Normalize assets
+        run: |
+          mkdir -p dist
+          for dir in artifacts/*/; do
+            plat=$(basename "$dir")
+            for f in "$dir"*; do
+              [ -f "$f" ] || continue
+              name=$(basename "$f")
+              case "$name" in
+                linuxdeploy*) continue ;;
+              esac
+              cp "$f" "dist/${plat}-${name}"
+            done
+          done
+          ls -la dist
+
       - name: Generate checksums
         run: |
-          cd artifacts
-          find . -type f -exec sha256sum {} \; > ../checksums.txt
+          cd dist
+          find . -maxdepth 1 -type f -exec sha256sum {} \; > ../checksums.txt
           cat ../checksums.txt
 
       - name: Create GitHub Release
@@ -206,5 +222,5 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            artifacts/**/*
+            dist/*
             checksums.txt
