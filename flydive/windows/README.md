@@ -38,12 +38,9 @@ Output: `src-tauri\target\release\flyDive.exe` (~10-20 MB)
 
 ## Current Status
 
-**Build Pending** - The Windows build failed on 2026-12-31 due to Rust toolchain
-issues (cargo compile error, exit code 101) and a frontend build error. The Rust
-toolchain reports 1.101.0 installed and rust-std up to date, but the build still
-fails. Next steps: run `cargo clean` in `src-tauri`, reinstall the toolchain
-(`rustup toolchain uninstall stable && rustup toolchain install stable`), fix the
-vite/tsc frontend error, then rebuild.
+**BUILT** - `flydive-windows-x64.exe` (11,463,168 bytes, v0.1.1) is committed in this
+directory. Built from `D:\DXT-Projects\dxtcli\plugins\flyDive\apps\tauri-widget`
+with `cargo build --release` (release profile, 8m 46s).
 
 ## Support
 

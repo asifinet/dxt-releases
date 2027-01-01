@@ -1,0 +1,203 @@
+name: FlyDive Build & Release
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'flydive/**'
+      - '.github/workflows/flydive-build.yml'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version tag (e.g. v0.1.1)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build FlyDive (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            flydive/windows/src-tauri/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Build frontend
+        working-directory: flydive/windows
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build Tauri app
+        working-directory: flydive/windows
+        run: npx tauri build
+
+      - name: Collect artifacts
+        shell: bash
+        run: |
+          mkdir -p dist-out
+          find flydive/windows/src-tauri/target/release -maxdepth 1 -name '*.exe' -exec cp {} dist-out/ \;
+          find flydive/windows/src-tauri/target/release/bundle -type f \( -name '*.msi' -o -name '*.exe' \) -exec cp {} dist-out/ \; 2>/dev/null || true
+          ls -la dist-out
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: flydive-windows
+          path: dist-out/*
+
+  build-linux:
+    name: Build FlyDive (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            flydive/linux/src-tauri/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Build frontend
+        working-directory: flydive/linux
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build Tauri app
+        working-directory: flydive/linux
+        run: npx tauri build
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p dist-out
+          find flydive/linux/src-tauri/target/release -maxdepth 1 -type f -executable -exec cp {} dist-out/ \;
+          find flydive/linux/src-tauri/target/release/bundle -type f \( -name '*.AppImage' -o -name '*.deb' \) -exec cp {} dist-out/ \; 2>/dev/null || true
+          ls -la dist-out
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: flydive-linux
+          path: dist-out/*
+
+  build-macos:
+    name: Build FlyDive (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            flydive/macos/src-tauri/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Build frontend
+        working-directory: flydive/macos
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build Tauri app
+        working-directory: flydive/macos
+        run: npx tauri build
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p dist-out
+          find flydive/macos/src-tauri/target/release -maxdepth 1 -type f -executable -exec cp {} dist-out/ \;
+          find flydive/macos/src-tauri/target/release/bundle -type f \( -name '*.dmg' -o -name '*.app' \) -exec cp -R {} dist-out/ \; 2>/dev/null || true
+          ls -la dist-out
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: flydive-macos
+          path: dist-out/*
+
+  release:
+    name: Publish FlyDive Release
+    needs: [build-windows, build-linux, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Determine version
+        id: ver
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            echo "version=${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
+          else
+            echo "version=v0.1.1" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Generate checksums
+        run: |
+          cd artifacts
+          find . -type f -exec sha256sum {} \; > ../checksums.txt
+          cat ../checksums.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.ver.outputs.version }}
+          name: FlyDive ${{ steps.ver.outputs.version }}
+          draft: false
+          prerelease: false
+          files: |
+            artifacts/**/*
+            checksums.txt

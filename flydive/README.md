@@ -15,11 +15,12 @@ flydive/
 
 ## Current Status
 
-**Build Pending** - FlyDive is a Tauri app (source: `D:\DXT-Projects\dxtcli\plugins\flyDive\apps\tauri-widget`, v0.1.1).
-The Windows build was attempted on 2026-12-31 but failed due to a Rust toolchain
-issue (cargo compile error) and a frontend build error. Linux and macOS builds
-require their respective build hosts (or GitHub Actions runners). Each platform
-directory now contains detailed build instructions.
+**Windows: BUILT** - `flydive/windows/flydive-windows-x64.exe` (11.4 MB, v0.1.1) is committed.
+**Linux / macOS: PENDING** - built automatically by the `flydive-build.yml` GitHub Actions
+workflow on ubuntu-latest / macos-latest runners (see `.github/workflows/flydive-build.yml`).
+
+FlyDive is a Tauri app (source: `D:\DXT-Projects\dxtcli\plugins\flyDive\apps\tauri-widget`, v0.1.1).
+Each platform directory contains detailed build instructions.
 
 ## Platform-Specific Directories
 
