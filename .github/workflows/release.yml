@@ -6,6 +6,14 @@ on:
       - main
       - master
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create/update (e.g. v1.0.1). Leave empty to auto-detect.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
 
 jobs:
   validate:
@@ -14,66 +22,71 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 0
 
       - name: Validate directory structure
         run: |
           echo "Validating release directory structure..."
-          
-          # Check required directories exist
+
           required_dirs=("release" "dxt-android" "flydive" "dxtai-webapp")
-          
+
           for dir in "${required_dirs[@]}"; do
             if [ ! -d "$dir" ]; then
               echo "::warning::Directory '$dir' not found (will be created on first release)"
               mkdir -p "$dir"
             fi
-            echo "✓ Directory '$dir' exists"
+            echo "OK directory '$dir' exists"
           done
-          
-          echo "✓ All required directories present"
+
+          echo "All required directories present"
 
       - name: Check for binary files
         run: |
           echo "Checking for binary files..."
-          
-          # Check dxtcli binaries
-          if [ -f "release/platforms/windows/dxt-windows-x64.exe" ]; then
-            size=$(stat -c%s "release/platforms/windows/dxt-windows-x64.exe" 2>/dev/null || stat -f%z "release/platforms/windows/dxt-windows-x64.exe")
-            echo "✓ release/platforms/windows/dxt-windows-x64.exe ($((size / 1024 / 1024)) MB)"
-          else
-            echo "ℹ release/platforms/windows/dxt-windows-x64.exe not found (will be uploaded via release script)"
-          fi
 
-          if [ -f "release/platforms/macos/dxt-darwin-x64.exe" ]; then
-            size=$(stat -c%s "release/platforms/macos/dxt-darwin-x64.exe" 2>/dev/null || stat -f%z "release/platforms/macos/dxt-darwin-x64.exe")
-            echo "✓ release/platforms/macos/dxt-darwin-x64.exe ($((size / 1024 / 1024)) MB)"
-          else
-            echo "ℹ release/platforms/macos/dxt-darwin-x64.exe not found (will be uploaded via release script)"
-          fi
+          check_file() {
+            local path="$1"
+            if [ -f "$path" ]; then
+              local size
+              size=$(stat -c%s "$path" 2>/dev/null || stat -f%z "$path")
+              echo "OK $path ($((size / 1024 / 1024)) MB)"
+            else
+              echo "MISSING $path (will be uploaded via release script)"
+            fi
+          }
 
-          if [ -f "release/platforms/linux/dxt-linux-x64" ]; then
-            size=$(stat -c%s "release/platforms/linux/dxt-linux-x64" 2>/dev/null || stat -f%z "release/platforms/linux/dxt-linux-x64")
-            echo "✓ release/platforms/linux/dxt-linux-x64 ($((size / 1024 / 1024)) MB)"
-          else
-            echo "ℹ release/platforms/linux/dxt-linux-x64 not found (will be uploaded via release script)"
-          fi
+          check_file "release/platforms/windows/dxt-windows-x64.exe"
+          check_file "release/platforms/windows/yt-dlp.exe"
+          check_file "release/platforms/macos/dxt-darwin-x64.exe"
+          check_file "release/platforms/linux/dxt-linux-x64"
 
-          # Check dxtai-webapp VSIX
           if ls dxtai-webapp/*.vsix 1> /dev/null 2>&1; then
-            echo "✓ dxtai-webapp VSIX found"
+            echo "OK dxtai-webapp VSIX found"
           else
-            echo "ℹ dxtai-webapp VSIX not found (will be uploaded via release script)"
+            echo "MISSING dxtai-webapp VSIX (will be uploaded via release script)"
           fi
-          
-          echo "✓ Binary validation complete"
+
+          echo "Binary validation complete"
 
       - name: Generate checksums
         run: |
           echo "Generating checksums for release files..."
-          
-          find . -type f \( -name "*.exe" -o -name "*.js" -o -name "*.vsix" -o -name "*.apk" -o -name "dxt-linux-x64" \) -exec sha256sum {} \; > checksums.txt
-          
-          echo "✓ Checksums generated:"
+
+          : > checksums.txt
+          for f in \
+            release/platforms/windows/dxt-windows-x64.exe \
+            release/platforms/windows/yt-dlp.exe \
+            release/platforms/macos/dxt-darwin-x64.exe \
+            release/platforms/linux/dxt-linux-x64 \
+            dxtai-webapp/*.vsix; do
+            if [ -f "$f" ]; then
+              sha256sum "$f" >> checksums.txt
+            fi
+          done
+
+          echo "Checksums generated:"
           cat checksums.txt
 
       - name: Upload checksums artifact
@@ -90,17 +103,21 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 0
 
       - name: Get version
         id: version
         run: |
-          # Use existing tag or generate new one
-          if git describe --tags --abbrev=0 2>/dev/null; then
+          if [ -n "${{ github.event.inputs.tag }}" ]; then
+            version="${{ github.event.inputs.tag }}"
+          elif git describe --tags --abbrev=0 2>/dev/null; then
             version=$(git describe --tags --abbrev=0)
           else
             version="v1.0.0"
           fi
-          echo "version=$version" >> $GITHUB_OUTPUT
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Release version: $version"
 
       - name: Create or Update Release
@@ -114,22 +131,25 @@ jobs:
           prerelease: false
           files: |
             release/platforms/windows/dxt-windows-x64.exe
+            release/platforms/windows/yt-dlp.exe
             release/platforms/macos/dxt-darwin-x64.exe
             release/platforms/linux/dxt-linux-x64
             dxtai-webapp/*.vsix
             checksums.txt
-        continue-on-error: true
 
       - name: Release Summary
         run: |
-          echo "## Release Created/Updated Successfully" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Version:** ${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
-          echo "**Release URL:** https://github.com/${{ github.repository }}/releases/tag/${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Uploaded Assets:" >> $GITHUB_STEP_SUMMARY
-          echo "- dxt-windows-x64.exe" >> $GITHUB_STEP_SUMMARY
-          echo "- dxt-darwin-x64.exe" >> $GITHUB_STEP_SUMMARY
-          echo "- dxt-linux-x64" >> $GITHUB_STEP_SUMMARY
-          echo "- dxt-ai-chat-2.1.1.vsix" >> $GITHUB_STEP_SUMMARY
-          echo "- checksums.txt" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## Release Created/Updated Successfully"
+            echo ""
+            echo "**Version:** ${{ steps.version.outputs.version }}"
+            echo "**Release URL:** https://github.com/${{ github.repository }}/releases/tag/${{ steps.version.outputs.version }}"
+            echo ""
+            echo "### Uploaded Assets:"
+            echo "- dxt-windows-x64.exe"
+            echo "- yt-dlp.exe"
+            echo "- dxt-darwin-x64.exe"
+            echo "- dxt-linux-x64"
+            echo "- dxt-ai-chat-2.1.1.vsix"
+            echo "- checksums.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
