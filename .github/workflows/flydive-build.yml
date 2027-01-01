@@ -155,7 +155,10 @@ jobs:
       - name: Collect artifacts
         run: |
           mkdir -p dist-out
-          find flydive/src/src-tauri/target/release -maxdepth 1 -type f -executable -exec cp {} dist-out/ \;
+          # macOS BSD find has no -executable; copy the built binary by name.
+          for f in flydive/src/src-tauri/target/release/flydive-widget; do
+            [ -f "$f" ] && cp "$f" dist-out/ || true
+          done
           find flydive/src/src-tauri/target/release/bundle -type f -name '*.dmg' -exec cp {} dist-out/ \; 2>/dev/null || true
           find flydive/src/src-tauri/target/release/bundle -maxdepth 2 -type d -name '*.app' -exec cp -R {} dist-out/ \; 2>/dev/null || true
           ls -la dist-out
