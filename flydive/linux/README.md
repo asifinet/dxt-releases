@@ -2,12 +2,26 @@
 
 This directory contains the FlyDive application build for Linux.
 
-## Expected Files
+## Files
 
-- `flydive-linux-x64` - FlyDive Linux executable (64-bit)
-- `flydive-linux-x64.AppImage` - FlyDive Linux AppImage (if applicable)
-- `flydive-linux-x64.deb` - FlyDive Debian package (if applicable)
-- `checksums.txt` - SHA256 checksums for verification
+| File | Size | Description |
+|------|------|-------------|
+| `flyDive_0.1.1_amd64.AppImage` | 82.7 MB | AppImage (portable, no install needed) |
+| `flyDive_0.1.1_amd64.deb` | 3.1 MB | Debian/Ubuntu package |
+| `flydive-widget` | 7.3 MB | Standalone Linux binary |
+
+Version: **0.1.1** | Product: flyDive | Identifier: com.flydive.widget
+
+## Install
+
+```bash
+# AppImage (portable)
+chmod +x flyDive_0.1.1_amd64.AppImage
+./flyDive_0.1.1_amd64.AppImage
+
+# Debian/Ubuntu
+sudo dpkg -i flyDive_0.1.1_amd64.deb
+```
 
 ## Build Instructions (Tauri)
 
@@ -39,10 +53,9 @@ Output: `src-tauri/target/release/bundle/appimage/` and `.../deb/`
 
 ## Current Status
 
-**Build Pending** - No Linux build host available yet. The Windows build also
-failed (Rust toolchain issue), so the Linux build should be attempted after the
-toolchain is repaired. Use the GitHub Actions workflow (`.github/workflows/release.yml`)
-to build on an ubuntu-latest runner once binaries are committed.
+**BUILT** — v0.1.1 artifacts built by the GitHub Actions workflow
+(`.github/workflows/flydive-build.yml`) on an `ubuntu-latest` runner and
+published to the `v0.1.1` release.
 
 ## Support
 

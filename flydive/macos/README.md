@@ -2,13 +2,24 @@
 
 This directory contains the FlyDive application build for macOS.
 
-## Expected Files
+## Files
 
-- `flydive-darwin-x64` - FlyDive macOS executable (Intel 64-bit)
-- `flydive-darwin-arm64` - FlyDive macOS executable (Apple Silicon)
-- `flydive-darwin-universal` - FlyDive macOS universal binary (if applicable)
-- `flydive-macos.dmg` - FlyDive macOS disk image (if applicable)
-- `checksums.txt` - SHA256 checksums for verification
+| File | Size | Description |
+|------|------|-------------|
+| `flyDive_0.1.1_aarch64.dmg` | 2.7 MB | macOS disk image (Apple Silicon) |
+| `flydive-widget` | 6.3 MB | Standalone macOS binary |
+
+Version: **0.1.1** | Product: flyDive | Identifier: com.flydive.widget
+
+## Install
+
+```bash
+# Open the DMG and drag FlyDive to Applications
+open flyDive_0.1.1_aarch64.dmg
+```
+
+> Note: the build is unsigned. On first launch, right-click the app and choose
+> Open, or run `xattr -dr com.apple.quarantine /Applications/FlyDive.app`.
 
 ## Build Instructions (Tauri)
 
@@ -41,10 +52,9 @@ Output: `src-tauri/target/release/bundle/macos/` and `.../dmg/`
 
 ## Current Status
 
-**Build Pending** - No macOS build host available (development is on Windows).
-The Windows build also failed (Rust toolchain issue), so the macOS build should be
-attempted after the toolchain is repaired. Use a macOS GitHub Actions runner
-(`macos-latest`) via the CI/CD workflow in `.github/workflows/release.yml`.
+**BUILT** — v0.1.1 artifacts built by the GitHub Actions workflow
+(`.github/workflows/flydive-build.yml`) on a `macos-latest` runner and
+published to the `v0.1.1` release.
 
 ## Support
 

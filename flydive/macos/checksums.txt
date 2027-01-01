@@ -1,0 +1,2 @@
+b243e1f2a34efec26655c3e9096137241bbe000fae80c3ab669b64713b7cf605  flyDive_0.1.1_aarch64.dmg
+eb6123d98850baa1cedbd6b990e6f29a46be5f7df944b568b9eecf7bc4ce439f  flydive-widget
