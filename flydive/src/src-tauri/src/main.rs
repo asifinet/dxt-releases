@@ -298,7 +298,10 @@ fn exclude_from_capture_macos(window: &tauri::WebviewWindow) {
             fn objc_msgSend(receiver: *mut std::ffi::c_void, sel: *const u8, ...) -> i64;
         }
 
-        let ns_window = window.ns_window() as *mut std::ffi::c_void;
+        let ns_window = match window.ns_window() {
+            Ok(p) => p as *mut std::ffi::c_void,
+            Err(_) => return,
+        };
         if ns_window.is_null() {
             return;
         }
@@ -373,7 +376,10 @@ fn set_capture_exclusion_impl(window: &tauri::WebviewWindow, exclude: bool) -> R
             fn objc_msgSend(receiver: *mut std::ffi::c_void, sel: *const u8, ...) -> i64;
         }
 
-        let ns_window = window.ns_window() as *mut std::ffi::c_void;
+        let ns_window = match window.ns_window() {
+            Ok(p) => p as *mut std::ffi::c_void,
+            Err(_) => return Err("NSWindow handle unavailable".to_string()),
+        };
         if ns_window.is_null() {
             return Err("NSWindow handle is null".to_string());
         }
