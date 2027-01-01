@@ -162,6 +162,24 @@ jobs:
             dist/flydive-linux-widget
             checksums.txt
 
+      - name: Remove stale assets
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.version.outputs.version }}"
+          REPO="${{ github.repository }}"
+          EXPECTED="dxt-windows-x64.exe yt-dlp.exe dxt-darwin-x64.exe dxt-linux-x64 dxt-ai-chat-2.1.1.vsix flyDive_0.1.1_x64-setup.exe flyDive_0.1.1_x64_en-US.msi flydive-windows-x64.exe flyDive_0.1.1_aarch64.dmg flydive-macos-widget flyDive_0.1.1_amd64.AppImage flyDive_0.1.1_amd64.deb flydive-linux-widget checksums.txt"
+          ASSETS=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/releases/tags/$TAG")
+          echo "$ASSETS" | jq -r '.assets[] | "\(.id) \(.name)"' | while read -r id name; do
+            if ! echo "$EXPECTED" | grep -qw "$name"; then
+              echo "Deleting stale asset: $name (id=$id)"
+              curl -s -X DELETE -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/$REPO/releases/assets/$id"
+            fi
+          done
+
       - name: Release Summary
         run: |
           {
