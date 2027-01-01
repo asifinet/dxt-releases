@@ -99,6 +99,22 @@ git push origin main
 gh workflow run release.yml -f tag=v1.0.1
 ```
 
+### Version resolution
+
+The release tag is resolved in this order:
+
+1. The `tag` input when the workflow is started manually (`workflow_dispatch`)
+2. The `VERSION` file at the repository root (e.g. `1.0.0` becomes `v1.0.0`)
+3. The most recent git tag reachable from the commit
+4. Fallback `v1.0.0`
+
+To cut a new release, bump `VERSION` and push to `main`:
+
+```bash
+echo "1.0.1" > VERSION
+git add VERSION && git commit -m "release: v1.0.1" && git push origin main
+```
+
 ## Manual Release Process
 
 To manually create a release:
@@ -131,6 +147,7 @@ dxt-releases/
 ├── flydive/              # FlyDive app builds
 ├── dxtai-webapp/         # Web app builds and VSIX
 ├── checksums.txt         # SHA-256 checksums
+├── VERSION               # Release version source (e.g. 1.0.0)
 ├── upload-releases.ps1   # Manual upload helper
 └── .github/
     └── workflows/

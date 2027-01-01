@@ -112,6 +112,8 @@ jobs:
         run: |
           if [ -n "${{ github.event.inputs.tag }}" ]; then
             version="${{ github.event.inputs.tag }}"
+          elif [ -f VERSION ]; then
+            version="v$(tr -d '[:space:]' < VERSION)"
           elif git describe --tags --abbrev=0 2>/dev/null; then
             version=$(git describe --tags --abbrev=0)
           else

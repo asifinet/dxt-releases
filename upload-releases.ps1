@@ -63,7 +63,7 @@ foreach ($file in $filesToUpload) {
     $fileBytes = [System.IO.File]::ReadAllBytes($fullPath)
     
     try {
-        $result = Invoke-RestMethod -Uri "$upload`?name=$($file.Name)" -Method Post -Headers $headers -Body $fileBytes -ContentType $file.Type
+        $result = Invoke-RestMethod -Uri "$uploadUrl`?name=$($file.Name)" -Method Post -Headers $headers -Body $fileBytes -ContentType $file.Type
         Write-Host "✓ Uploaded $($file.Name) ($([math]::Round($result.size/1MB, 2)) MB)" -ForegroundColor Green
     } catch {
         Write-Host "✗ Failed to upload $($file.Name): $_" -ForegroundColor Red
