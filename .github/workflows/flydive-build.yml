@@ -18,13 +18,22 @@ permissions:
 
 env:
   CI: false
+  # FlyDive source lives in the PRIVATE repo asifinet/dxtcli.
+  # Each build job checks it out into flydive/src (sparse) and builds there.
+  FLYDIVE_SRC: flydive/src/plugins/flyDive/apps/tauri-widget
 
 jobs:
   build-windows:
     name: Build FlyDive (Windows)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout private source (asifinet/dxtcli)
+        uses: actions/checkout@v4
+        with:
+          repository: asifinet/dxtcli
+          token: ${{ secrets.DXTCLI_PAT }}
+          path: flydive/src
+          sparse-checkout: plugins/flyDive/apps/tauri-widget
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -40,25 +49,25 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            flydive/src/src-tauri/target
+            ${{ env.FLYDIVE_SRC }}/src-tauri/target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Build frontend
-        working-directory: flydive/src
+        working-directory: ${{ env.FLYDIVE_SRC }}
         run: |
           npm ci
           npm run build
 
       - name: Build Tauri app
-        working-directory: flydive/src
+        working-directory: ${{ env.FLYDIVE_SRC }}
         run: npx tauri build
 
       - name: Collect artifacts
         shell: bash
         run: |
           mkdir -p dist-out
-          find flydive/src/src-tauri/target/release -maxdepth 1 -name '*.exe' -exec cp {} dist-out/ \;
-          find flydive/src/src-tauri/target/release/bundle -type f \( -name '*.msi' -o -name '*.exe' \) -exec cp {} dist-out/ \; 2>/dev/null || true
+          find "$FLYDIVE_SRC/src-tauri/target/release" -maxdepth 1 -name '*.exe' -exec cp {} dist-out/ \;
+          find "$FLYDIVE_SRC/src-tauri/target/release/bundle" -type f \( -name '*.msi' -o -name '*.exe' \) -exec cp {} dist-out/ \; 2>/dev/null || true
           ls -la dist-out
 
       - name: Upload Windows artifacts
@@ -71,7 +80,13 @@ jobs:
     name: Build FlyDive (Linux)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout private source (asifinet/dxtcli)
+        uses: actions/checkout@v4
+        with:
+          repository: asifinet/dxtcli
+          token: ${{ secrets.DXTCLI_PAT }}
+          path: flydive/src
+          sparse-checkout: plugins/flyDive/apps/tauri-widget
 
       - name: Install system dependencies
         run: |
@@ -93,24 +108,24 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            flydive/src/src-tauri/target
+            ${{ env.FLYDIVE_SRC }}/src-tauri/target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Build frontend
-        working-directory: flydive/src
+        working-directory: ${{ env.FLYDIVE_SRC }}
         run: |
           npm ci
           npm run build
 
       - name: Build Tauri app
-        working-directory: flydive/src
+        working-directory: ${{ env.FLYDIVE_SRC }}
         run: npx tauri build
 
       - name: Collect artifacts
         run: |
           mkdir -p dist-out
-          find flydive/src/src-tauri/target/release -maxdepth 1 -type f -executable -exec cp {} dist-out/ \;
-          find flydive/src/src-tauri/target/release/bundle -type f \( -name '*.AppImage' -o -name '*.deb' \) -exec cp {} dist-out/ \; 2>/dev/null || true
+          find "$FLYDIVE_SRC/src-tauri/target/release" -maxdepth 1 -type f -executable -exec cp {} dist-out/ \;
+          find "$FLYDIVE_SRC/src-tauri/target/release/bundle" -type f \( -name '*.AppImage' -o -name '*.deb' \) -exec cp {} dist-out/ \; 2>/dev/null || true
           ls -la dist-out
 
       - name: Upload Linux artifacts
@@ -123,7 +138,13 @@ jobs:
     name: Build FlyDive (macOS)
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout private source (asifinet/dxtcli)
+        uses: actions/checkout@v4
+        with:
+          repository: asifinet/dxtcli
+          token: ${{ secrets.DXTCLI_PAT }}
+          path: flydive/src
+          sparse-checkout: plugins/flyDive/apps/tauri-widget
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -139,28 +160,28 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            flydive/src/src-tauri/target
+            ${{ env.FLYDIVE_SRC }}/src-tauri/target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Build frontend
-        working-directory: flydive/src
+        working-directory: ${{ env.FLYDIVE_SRC }}
         run: |
           npm ci
           npm run build
 
       - name: Build Tauri app
-        working-directory: flydive/src
+        working-directory: ${{ env.FLYDIVE_SRC }}
         run: npx tauri build
 
       - name: Collect artifacts
         run: |
           mkdir -p dist-out
           # macOS BSD find has no -executable; copy the built binary by name.
-          for f in flydive/src/src-tauri/target/release/flydive-widget; do
+          for f in "$FLYDIVE_SRC/src-tauri/target/release/flydive-widget"; do
             [ -f "$f" ] && cp "$f" dist-out/ || true
           done
-          find flydive/src/src-tauri/target/release/bundle -type f -name '*.dmg' -exec cp {} dist-out/ \; 2>/dev/null || true
-          find flydive/src/src-tauri/target/release/bundle -maxdepth 2 -type d -name '*.app' -exec cp -R {} dist-out/ \; 2>/dev/null || true
+          find "$FLYDIVE_SRC/src-tauri/target/release/bundle" -type f -name '*.dmg' -exec cp {} dist-out/ \; 2>/dev/null || true
+          find "$FLYDIVE_SRC/src-tauri/target/release/bundle" -maxdepth 2 -type d -name '*.app' -exec cp -R {} dist-out/ \; 2>/dev/null || true
           ls -la dist-out
 
       - name: Upload macOS artifacts
