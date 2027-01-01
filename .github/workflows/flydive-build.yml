@@ -156,7 +156,8 @@ jobs:
         run: |
           mkdir -p dist-out
           find flydive/src/src-tauri/target/release -maxdepth 1 -type f -executable -exec cp {} dist-out/ \;
-          find flydive/src/src-tauri/target/release/bundle -type f \( -name '*.dmg' -o -name '*.app' \) -exec cp -R {} dist-out/ \; 2>/dev/null || true
+          find flydive/src/src-tauri/target/release/bundle -type f -name '*.dmg' -exec cp {} dist-out/ \; 2>/dev/null || true
+          find flydive/src/src-tauri/target/release/bundle -maxdepth 2 -type d -name '*.app' -exec cp -R {} dist-out/ \; 2>/dev/null || true
           ls -la dist-out
 
       - name: Upload macOS artifacts
