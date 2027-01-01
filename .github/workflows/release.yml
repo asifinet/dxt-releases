@@ -83,7 +83,7 @@ jobs:
             dxtai-webapp/*.vsix \
             flydive/windows/flyDive_0.1.1_x64-setup.exe \
             flydive/windows/flyDive_0.1.1_x64_en-US.msi \
-            flydive/windows/flydive-widget.exe \
+            flydive/windows/flydive-windows-x64.exe \
             flydive/macos/flyDive_0.1.1_aarch64.dmg \
             flydive/macos/flydive-widget \
             flydive/linux/flyDive_0.1.1_amd64.AppImage \
@@ -147,7 +147,7 @@ jobs:
             dxtai-webapp/*.vsix
             flydive/windows/flyDive_0.1.1_x64-setup.exe
             flydive/windows/flyDive_0.1.1_x64_en-US.msi
-            flydive/windows/flydive-widget.exe
+            flydive/windows/flydive-windows-x64.exe
             flydive/macos/flyDive_0.1.1_aarch64.dmg
             flydive/macos/flydive-widget
             flydive/linux/flyDive_0.1.1_amd64.AppImage
@@ -171,7 +171,7 @@ jobs:
             echo "- dxt-ai-chat-2.1.1.vsix"
             echo "- flyDive_0.1.1_x64-setup.exe"
             echo "- flyDive_0.1.1_x64_en-US.msi"
-            echo "- flydive-widget.exe"
+            echo "- flydive-windows-x64.exe"
             echo "- flyDive_0.1.1_aarch64.dmg"
             echo "- flydive-widget (macOS)"
             echo "- flyDive_0.1.1_amd64.AppImage"
